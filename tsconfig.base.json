@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    /* Language & modules: every package is ESM, source-first, bundled or run by tsx/node */
+    "target": "ES2024",
+    "lib": ["ES2024"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "resolveJsonModule": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "erasableSyntaxOnly": true,
+    "noUncheckedSideEffectImports": true,
+    "noEmit": true,
+    "types": [],
+
+    /* Package-local aliases: one per package, so a program-wide map can never mix two
+       packages up when one package type-checks another's source (see documentation). */
+    "paths": {
+      "#context-orders/*": ["./packages/context-orders/src/*"],
+      "#api-orders/*": ["./packages/api-orders/src/*"]
+    },
+
+    /* Strictness */
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": false,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": false,
+    "allowUnreachableCode": false,
+    "forceConsistentCasingInFileNames": true,
+
+    /* DX */
+    "skipLibCheck": true
+  }
+}

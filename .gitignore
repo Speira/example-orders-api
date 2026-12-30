@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# build & tooling output
+dist/
+build/
+out/
+.next/
+cdk.out/
+coverage/
+*.tsbuildinfo
+.turbo/
+
+# env & local overrides
+.env
+.env.*
+!.env.example
+lefthook-local.yml
+
+# editors & OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+*.log

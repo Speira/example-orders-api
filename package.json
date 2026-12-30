@@ -1,0 +1,65 @@
+{
+  "name": "@speira-training/orders-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r --if-present run build",
+    "changeset": "changeset",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm knip && pnpm test:run",
+    "clean": "node scripts/clean.ts",
+    "codegen": "pnpm -r --parallel --if-present run codegen",
+    "coverage": "vitest run --coverage --project '!integration'",
+    "db:down": "docker compose down",
+    "db:up": "docker compose up -d --wait",
+    "dev": "pnpm --parallel --filter \"./packages/{api,client}-*\" run dev",
+    "format": "prettier --write . && pnpm lint:fix",
+    "format:check": "prettier --check .",
+    "knip": "knip",
+    "lint": "eslint --cache --cache-location node_modules/.cache/eslint/ .",
+    "lint:fix": "pnpm lint --fix",
+    "prepare": "lefthook install",
+    "test": "vitest --project '!integration'",
+    "test:integration": "vitest run --project integration",
+    "test:run": "vitest run --project '!integration'",
+    "typecheck": "pnpm -r --parallel --if-present run typecheck"
+  },
+  "devDependencies": {
+    "@changesets/cli": "catalog:",
+    "@eslint-react/eslint-plugin": "catalog:",
+    "@eslint/js": "catalog:",
+    "@next/eslint-plugin-next": "catalog:",
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "@vitest/eslint-plugin": "catalog:",
+    "eslint": "catalog:",
+    "eslint-config-prettier": "catalog:",
+    "eslint-import-resolver-typescript": "catalog:",
+    "eslint-plugin-import-x": "catalog:",
+    "eslint-plugin-react-hooks": "catalog:",
+    "eslint-plugin-simple-import-sort": "catalog:",
+    "eslint-plugin-sort-destructure-keys": "catalog:",
+    "eslint-plugin-unicorn": "catalog:",
+    "globals": "catalog:",
+    "jiti": "catalog:",
+    "knip": "catalog:",
+    "lefthook": "catalog:",
+    "prettier": "catalog:",
+    "prettier-plugin-jsdoc": "catalog:",
+    "prettier-plugin-packagejson": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:",
+    "vitest": "catalog:"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=24.0.0",
+      "onFail": "error"
+    },
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^11.17.0",
+      "onFail": "download"
+    }
+  }
+}

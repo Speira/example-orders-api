@@ -1,0 +1,46 @@
+packages:
+  - packages/*
+
+# Single source of truth for shared versions: reference them with "catalog:" in package.json.
+catalogMode: strict
+
+catalog:
+  # tooling
+  '@changesets/cli': ^2.29.0
+  '@eslint-react/eslint-plugin': ^5.20.0
+  '@eslint/js': ^10.0.1
+  '@next/eslint-plugin-next': ^16.3.5
+  '@types/node': ^24.0.0
+  '@vitest/coverage-v8': ^5.0.1
+  '@vitest/eslint-plugin': ^1.6.27
+  eslint: ^10.11.0
+  eslint-config-prettier: ^10.1.8
+  eslint-import-resolver-typescript: ^4.4.5
+  eslint-plugin-import-x: ^4.17.1
+  eslint-plugin-react-hooks: ^7.1.1
+  eslint-plugin-simple-import-sort: ^14.0.0
+  eslint-plugin-sort-destructure-keys: ^3.0.0
+  eslint-plugin-unicorn: ^76.0.0
+  globals: ^17.12.0
+  jiti: ^2.7.0
+  knip: ^6.37.0
+  lefthook: ^2.1.14
+  prettier: ^3.9.8
+  prettier-plugin-jsdoc: ^1.8.1
+  prettier-plugin-packagejson: ^3.0.2
+  # typescript-eslint 8.x supports TypeScript <6.1: stay on TS 6 until it supports TS 7.
+  typescript: ~6.0.2
+  typescript-eslint: ^8.70.0
+  vitest: ^5.0.1
+  # runtime
+  '@types/express': ^5.0.6
+  '@types/pg': ^8.23.1
+  express: ^5.2.0
+  pg: ^8.23.1
+  tsx: ^4.23.15
+
+allowBuilds:
+  esbuild: true
+  # installed by the `prepare` script instead of its postinstall
+  lefthook: false
+  unrs-resolver: true

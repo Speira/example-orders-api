@@ -1,0 +1,30 @@
+{
+  "name": "@orders/api-orders",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#api-orders/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/createApp.ts"
+  },
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "test": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@orders/context-orders": "workspace:*",
+    "express": "catalog:",
+    "pg": "catalog:"
+  },
+  "devDependencies": {
+    "@types/express": "catalog:",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
