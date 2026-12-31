@@ -41,7 +41,8 @@ interface TokenOptions {
 }
 
 export function createToken(
-  customerId: string,
+  /** A UUID in valid tokens; a number is only for testing a malformed `sub`. */
+  customerId: number | string,
   {
     algorithm = 'HS256',
     expiresInSeconds = 300,

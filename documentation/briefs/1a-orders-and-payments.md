@@ -10,7 +10,7 @@
 
 ## API contract
 
-Every route except `/health` needs `Authorization: Bearer <JWT>` (HS256). The `sub` claim is the customer id. Errors are always `{ "error": "CODE" }`.
+Every route except `/health` needs `Authorization: Bearer <JWT>` (HS256). The `sub` claim is the customer id, a UUID string: a token where it is missing, empty or not a string gets `401 UNAUTHENTICATED`. Errors are always `{ "error": "CODE" }`.
 
 **`POST /orders`** with an `Idempotency-Key` header
 

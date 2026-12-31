@@ -29,6 +29,15 @@ describe('step 1: authentication', () => {
     expect(response).toEqual({ body: { error: 'UNAUTHENTICATED' }, status: 401 });
   });
 
+  it.each([
+    ['an empty string', ''],
+    ['a number', 42],
+  ])('should reject a token whose customer id (sub) is %s', async (_case, customerId) => {
+    const response = await api.request('/orders', { token: createToken(customerId) });
+
+    expect(response).toEqual({ body: { error: 'UNAUTHENTICATED' }, status: 401 });
+  });
+
   it('should reject a valid token sent with another scheme', async () => {
     const response = await api.request('/orders', {
       scheme: 'Basic',
