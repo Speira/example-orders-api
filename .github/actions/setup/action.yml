@@ -5,7 +5,7 @@ runs:
   using: composite
   steps:
     - name: Install pnpm, Node.js and dependencies
-      uses: pnpm/setup@v2
+      uses: pnpm/setup@v3
       with:
         # pnpm comes from devEngines.packageManager. Node is pinned to the LTS major here so CI
         # stays reproducible while devEngines.runtime only sets a minimum.
