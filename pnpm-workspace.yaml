@@ -6,7 +6,7 @@ catalogMode: strict
 
 catalog:
   # tooling
-  '@changesets/cli': ^2.29.0
+  '@changesets/cli': ^3.2.0
   '@eslint-react/eslint-plugin': ^5.20.0
   '@eslint/js': ^10.0.1
   '@next/eslint-plugin-next': ^16.3.5
