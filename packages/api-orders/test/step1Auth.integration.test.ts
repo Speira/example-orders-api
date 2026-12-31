@@ -20,8 +20,20 @@ describe('step 1: authentication', () => {
     ['signed with another secret', { secret: 'another-secret-that-is-32-bytes-long!!' }],
     ['expired', { expiresInSeconds: -120 }],
     ['unsigned (alg: none)', { algorithm: 'none' as const }],
+    ['signed with another algorithm (HS512)', { algorithm: 'HS512' as const }],
+    ['missing its expiry (exp)', { omittedClaim: 'exp' as const }],
+    ['missing the customer id (sub)', { omittedClaim: 'sub' as const }],
   ])('should reject a token that is %s', async (_case, options) => {
     const response = await api.request('/orders', { token: createToken(randomUUID(), options) });
+
+    expect(response).toEqual({ body: { error: 'UNAUTHENTICATED' }, status: 401 });
+  });
+
+  it('should reject a valid token sent with another scheme', async () => {
+    const response = await api.request('/orders', {
+      scheme: 'Basic',
+      token: createToken(randomUUID()),
+    });
 
     expect(response).toEqual({ body: { error: 'UNAUTHENTICATED' }, status: 401 });
   });

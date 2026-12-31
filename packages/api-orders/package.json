@@ -17,6 +17,7 @@
   "dependencies": {
     "@orders/context-orders": "workspace:*",
     "express": "catalog:",
+    "jose": "catalog:",
     "pg": "catalog:"
   },
   "devDependencies": {

@@ -38,6 +38,7 @@ catalog:
   express: ^5.2.0
   pg: ^8.23.1
   tsx: ^4.23.15
+  jose: ^6.3.1
 
 allowBuilds:
   esbuild: true

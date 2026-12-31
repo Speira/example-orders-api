@@ -21,6 +21,8 @@ export interface RequestOptions {
   body?: unknown;
   idempotencyKey?: string;
   method?: 'GET' | 'POST';
+  /** Authorization scheme sent with the token. */
+  scheme?: string;
   token?: string;
 }
 
@@ -32,20 +34,32 @@ export interface TestResponse<T> {
 export type TestApi = Awaited<ReturnType<typeof startTestApi>>;
 
 interface TokenOptions {
-  algorithm?: 'HS256' | 'none';
+  algorithm?: 'HS256' | 'HS512' | 'none';
   expiresInSeconds?: number;
+  omittedClaim?: 'exp' | 'sub';
   secret?: string;
 }
 
 export function createToken(
   customerId: string,
-  { algorithm = 'HS256', expiresInSeconds = 300, secret = JWT_SECRET }: TokenOptions = {},
+  {
+    algorithm = 'HS256',
+    expiresInSeconds = 300,
+    omittedClaim,
+    secret = JWT_SECRET,
+  }: TokenOptions = {},
 ): string {
   const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
   const now = Math.floor(Date.now() / 1000);
-  const payload = `${encode({ alg: algorithm, typ: 'JWT' })}.${encode({ exp: now + expiresInSeconds, iat: now, sub: customerId })}`;
+  const claims = {
+    iat: now,
+    ...(omittedClaim !== 'exp' && { exp: now + expiresInSeconds }),
+    ...(omittedClaim !== 'sub' && { sub: customerId }),
+  };
+  const payload = `${encode({ alg: algorithm, typ: 'JWT' })}.${encode(claims)}`;
   if (algorithm === 'none') return `${payload}.`;
-  return `${payload}.${createHmac('sha256', secret).update(payload).digest('base64url')}`;
+  const hash = algorithm === 'HS512' ? 'sha512' : 'sha256';
+  return `${payload}.${createHmac(hash, secret).update(payload).digest('base64url')}`;
 }
 
 /** Runs the app on a random port, against its own empty database. */
@@ -61,6 +75,12 @@ export async function startTestApi({ poolSize = 10 }: { poolSize?: number } = {}
   const inspector = new Pool({ connectionString: databaseUrl.href, max: 1 });
   await runMigrations(pool);
 
+  // Counts the connections the app takes, so a test can tell whether it used the database at all.
+  let connectionUses = 0;
+  pool.on('acquire', () => {
+    connectionUses += 1;
+  });
+
   const gateway = new SimulatedPaymentGateway();
   const app = createApp({ jwtSecret: JWT_SECRET, paymentGateway: gateway, pool });
   const server = app.listen(0, '127.0.0.1');
@@ -73,13 +93,14 @@ export async function startTestApi({ poolSize = 10 }: { poolSize?: number } = {}
       body,
       idempotencyKey,
       method = body === undefined ? 'GET' : 'POST',
+      scheme = 'Bearer',
       token,
     }: RequestOptions = {},
   ): Promise<TestResponse<T>> {
     const response = await fetch(`http://127.0.0.1:${port}${path}`, {
       headers: {
         'content-type': 'application/json',
-        ...(token !== undefined && { authorization: `Bearer ${token}` }),
+        ...(token !== undefined && { authorization: `${scheme} ${token}` }),
         ...(idempotencyKey !== undefined && { 'idempotency-key': idempotencyKey }),
       },
       method,
@@ -123,6 +144,8 @@ export async function startTestApi({ poolSize = 10 }: { poolSize?: number } = {}
     return request<T>(`/orders/${orderId}/payments`, { idempotencyKey, method: 'POST', token });
   }
 
+  const countConnectionUses = () => connectionUses;
+
   async function stop(): Promise<void> {
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
@@ -131,5 +154,5 @@ export async function startTestApi({ poolSize = 10 }: { poolSize?: number } = {}
     await admin.end();
   }
 
-  return { addProduct, gateway, pay, placeOrder, readStock, request, stop };
+  return { addProduct, countConnectionUses, gateway, pay, placeOrder, readStock, request, stop };
 }

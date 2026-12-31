@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { createToken, type OrderBody, startTestApi, type TestApi } from './helpers/startTestApi';
@@ -33,6 +34,20 @@ describe('step 2: orders and transactions', () => {
     const fetched = await api.request<OrderBody>(`/orders/${created.body.id}`, { token });
     expect(fetched.status).toBe(200);
     expect(fetched.body).toMatchObject({ id: created.body.id, totalCents: 3200 });
+  });
+
+  it('should do no work for a forged token', async () => {
+    const productId = await api.addProduct({ stock: 10 });
+    const token = createToken(randomUUID(), { secret: 'another-secret-that-is-32-bytes-long!!' });
+    const usesBefore = api.countConnectionUses();
+
+    const response = await api.placeOrder(token, [{ productId, quantity: 1 }]);
+    // The handler could still be running after the 401 was sent: give it time to show itself.
+    await sleep(100);
+
+    expect(response).toEqual({ body: { error: 'UNAUTHENTICATED' }, status: 401 });
+    expect(api.countConnectionUses()).toBe(usesBefore);
+    expect(await api.readStock(productId)).toBe(10);
   });
 
   it("should hide another customer's order", async () => {
